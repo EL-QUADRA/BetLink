@@ -1,0 +1,26 @@
+
+:root {
+    /* Brand colors */
+    --primary-color: #173F35;
+    --secondary-color: #D5AD70;
+
+    /* Background colors */
+    --background-color: #F8F7F3;
+    --white-color: #FFFFFF;
+
+    /* Text colors */
+    --text-color: #252B29;
+    --muted-color: #777777;
+
+    /* Borders */
+    --border-color: #EEEEEE;
+
+    /* Typography */
+    --font-main: Arial, sans-serif;
+    --font-heading: Georgia, serif;
+
+    /* Reusable design values */
+    --border-radius: 10px;
+    --small-radius: 6px;
+    --section-padding: 7%;
+}
