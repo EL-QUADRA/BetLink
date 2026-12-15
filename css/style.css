@@ -50,6 +50,10 @@ button {
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+.site-header:has(.navbar.is-open) {
+    background-color: rgba(8, 25, 20, 0.96);
+}
+
 .navbar {
     display: flex;
     justify-content: space-between;
@@ -85,9 +89,25 @@ button {
     gap: 20px;
 }
 
-.login-btn {
+.login-btn,
+.dashboard-link,
+.favorite-link {
     color: var(--white-color);
     font-size: 14px;
+}
+
+.favorite-link {
+    font-size: 22px;
+}
+
+.logout-btn {
+    border-color: rgba(255, 255, 255, 0.45);
+    color: var(--white-color);
+}
+
+.nav-toggle {
+    color: var(--white-color);
+    border-color: rgba(255, 255, 255, 0.45);
 }
 
 .signup-btn {
@@ -222,11 +242,69 @@ button {
 
 
 /* =========================================
-   5. FEATURED PROPERTIES
+   5. TRUST SECTION
+========================================= */
+
+.trust-section {
+    padding: 56px 7% 10px;
+    background: linear-gradient(180deg, #f8f7f3 0%, #ffffff 100%);
+}
+
+.trust-inner {
+    max-width: 980px;
+}
+
+.trust-section h2 {
+    font-family: Georgia, serif;
+    color: var(--primary-color);
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.trust-section > .trust-inner > p {
+    color: var(--muted-color);
+    max-width: 640px;
+    margin-bottom: 28px;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.trust-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.trust-points article {
+    padding: 22px 20px;
+    background: var(--white-color);
+    border: 1px solid #EEEEEE;
+    border-radius: 10px;
+}
+
+.trust-points h3 {
+    color: var(--primary-color);
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.trust-points p {
+    color: var(--muted-color);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   6. FEATURED PROPERTIES
 ========================================= */
 
 .featured-properties {
     padding: 60px 7%;
+}
+
+.featured-cta {
+    margin-top: 28px;
 }
 
 .section-header {
@@ -253,7 +331,7 @@ button {
 
 
 /* =========================================
-   6. PROPERTY CARDS
+   7. PROPERTY CARDS
 ========================================= */
 
 .property-grid {
@@ -304,7 +382,7 @@ button {
 
 
 /* =========================================
-   7. FOOTER
+   8. FOOTER
 ========================================= */
 
 .site-footer {
@@ -335,10 +413,22 @@ button {
 
 
 /* =========================================
-   8. RESPONSIVE DESIGN
+   9. RESPONSIVE DESIGN
 ========================================= */
 
 @media (max-width: 768px) {
+    .trust-section {
+        padding: 40px 5% 8px;
+    }
+
+    .trust-points {
+        grid-template-columns: 1fr;
+    }
+
+    .trust-section h2 {
+        font-size: 24px;
+    }
+
 
     .site-header {
         padding: 18px 5%;
@@ -346,31 +436,33 @@ button {
 
     .navbar {
         flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .nav-links {
-        gap: 15px;
-        flex-wrap: wrap;
-    }
-
-    .nav-actions {
         gap: 12px;
+    }
+
+    .nav-links,
+    .nav-actions {
+        display: none;
+        width: 100%;
+    }
+
+    .navbar.is-open .nav-links,
+    .navbar.is-open .nav-actions {
+        display: flex;
+    }
+
+    .navbar.is-open .nav-links {
+        flex-direction: column;
+        gap: 14px;
     }
 
     .hero {
         min-height: 420px;
         padding: 130px 5% 45px;
-
         background-position: center;
     }
 
     .hero-content h1 {
         font-size: 38px;
-    }
-
-    .hero-image {
-        max-width: 100%;
     }
 
     .featured-properties {
@@ -380,24 +472,16 @@ button {
     .property-grid {
         gap: 18px;
     }
-
 }
 
 
 @media (max-width: 480px) {
-
     .site-header,
     .hero,
     .featured-properties,
     .site-footer {
         padding-left: 5%;
         padding-right: 5%;
-    }
-
-    .nav-links {
-        width: 100%;
-        justify-content: space-between;
-        gap: 10px;
     }
 
     .hero {
@@ -416,5 +500,4 @@ button {
     .section-header {
         gap: 15px;
     }
-
 }
