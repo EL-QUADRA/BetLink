@@ -4,102 +4,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Explore Properties | BetLink</title>
-
     <meta name="description" content="Explore rental properties on BetLink and find your next home directly from property owners.">
-
     <link rel="stylesheet" href="../css/shared/variables.css">
     <link rel="stylesheet" href="../css/shared/common.css">
     <link rel="stylesheet" href="../css/explore.css">
 </head>
 
 <body>
-
-    <!-- HEADER AND HERO BANNER -->
-
     <div class="explore-banner">
-
         <header class="site-header explore-header">
-
-            <nav class="navbar">
-
-                <a href="../index.html" class="brand">
-                    BetLink
-                </a>
-
+            <nav class="navbar" aria-label="Primary">
+                <a href="../index.html" class="brand">BetLink</a>
                 <ul class="nav-links">
                     <li><a href="../index.html">Home</a></li>
                     <li><a href="explore.html" class="active">Explore</a></li>
-                    <li><a href="#about">About</a></li>
-                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
                 </ul>
-
                 <div class="nav-actions">
-
-                    <a href="#" class="favorite-link" aria-label="Favorites">
-                        ♡
-                    </a>
-
-                    <a href="login.html" class="login-btn">
-                        Log In
-                    </a>
-
-                    <a href="register.html" class="signup-btn">
-                        Sign Up
-                    </a>
-
+                    <a href="favorites.html" class="favorite-link" aria-label="Favorites">♡</a>
+                    <a href="login.html" class="login-btn">Log In</a>
+                    <a href="register.html" class="signup-btn">Sign Up</a>
                 </div>
-
             </nav>
-
         </header>
 
-        <!-- PAGE HERO -->
-
         <section class="explore-hero">
-
             <div class="explore-hero-content">
-
                 <h1>Explore Properties</h1>
-
-                <p>
-                    Find the perfect rental home in your preferred location.
-                </p>
-
+                <p>Find the perfect rental home in your preferred location.</p>
                 <span class="hero-accent"></span>
-
             </div>
-
         </section>
-
     </div>
 
-
     <main>
-
-        <!-- PROPERTY EXPLORER -->
-
         <section class="explore-container">
-
-            <!-- FILTER SIDEBAR -->
-
             <aside class="filter-sidebar">
-
                 <h2>☷ Filters</h2>
-
-                <form action="#" method="GET" class="filter-form">
-
-                    <!-- LOCATION FILTER -->
-
+                <form class="filter-form" id="filter-form">
                     <div class="filter-group">
-
-                        <label for="location">
-                            📍 Location
-                        </label>
-
+                        <label for="location">📍 Location</label>
                         <select id="location" name="location">
-
                             <option value="">All Locations</option>
                             <option value="addis-ababa">Addis Ababa</option>
                             <option value="hawassa">Hawassa</option>
@@ -107,579 +54,89 @@
                             <option value="dire-dawa">Dire Dawa</option>
                             <option value="mekelle">Mekelle</option>
                             <option value="oromia">Oromia</option>
-
+                            <option value="bahir-dar">Bahir Dar</option>
                         </select>
-
                     </div>
 
-
-                    <!-- PRICE RANGE FILTER -->
-
                     <div class="filter-group">
-
-                        <label>
-                            ◈ Price Range (ETB / month)
-                        </label>
-
+                        <label>◈ Price Range (ETB / month)</label>
                         <div class="price-inputs">
-
-                            <input
-                                type="number"
-                                name="min-price"
-                                placeholder="Min ETB"
-                                min="0"
-                            >
-
+                            <input type="number" name="min-price" placeholder="Min ETB" min="0">
                             <span>–</span>
-
-                            <input
-                                type="number"
-                                name="max-price"
-                                placeholder="Max ETB"
-                                min="0"
-                            >
-
+                            <input type="number" name="max-price" placeholder="Max ETB" min="0">
                         </div>
-
                     </div>
-
-
-                    <!-- PROPERTY TYPE FILTER -->
 
                     <div class="filter-group">
-
-                        <p class="filter-label">
-                            ⌂ Property Type
-                        </p>
-
+                        <p class="filter-label">⌂ Property Type</p>
                         <div class="checkbox-option">
-
-                            <input
-                                type="checkbox"
-                                id="apartment"
-                                name="property-type"
-                                value="apartment"
-                            >
-
-                            <label for="apartment">
-                                Apartment
-                            </label>
-
+                            <input type="checkbox" id="apartment" name="property-type" value="apartment">
+                            <label for="apartment">Apartment</label>
                         </div>
-
                         <div class="checkbox-option">
-
-                            <input
-                                type="checkbox"
-                                id="house"
-                                name="property-type"
-                                value="house"
-                            >
-
-                            <label for="house">
-                                House
-                            </label>
-
+                            <input type="checkbox" id="house" name="property-type" value="house">
+                            <label for="house">House</label>
                         </div>
-
                         <div class="checkbox-option">
-
-                            <input
-                                type="checkbox"
-                                id="studio"
-                                name="property-type"
-                                value="studio"
-                            >
-
-                            <label for="studio">
-                                Studio
-                            </label>
-
+                            <input type="checkbox" id="studio" name="property-type" value="studio">
+                            <label for="studio">Studio</label>
                         </div>
-
                         <div class="checkbox-option">
-
-                            <input
-                                type="checkbox"
-                                id="other"
-                                name="property-type"
-                                value="other"
-                            >
-
-                            <label for="other">
-                                Other
-                            </label>
-
+                            <input type="checkbox" id="other" name="property-type" value="other">
+                            <label for="other">Other</label>
                         </div>
-
                     </div>
-
-
-                    <!-- FILTER BUTTONS -->
 
                     <div class="filter-actions">
-
-                        <button type="submit" class="apply-filters-btn">
-                            Apply Filters
-                        </button>
-
-                        <button type="reset" class="reset-filters-btn">
-                            ↻ Reset Filters
-                        </button>
-
+                        <button type="submit" class="apply-filters-btn">Apply Filters</button>
+                        <button type="reset" class="reset-filters-btn">↻ Reset Filters</button>
                     </div>
-
                 </form>
-
             </aside>
 
-
-            <!-- PROPERTY RESULTS -->
-
             <div class="property-results">
-
-                <!-- RESULTS HEADER -->
-
                 <div class="results-header">
-
-                    <p>
-                        Showing <strong>1–8</strong> of
-                        <strong>8 properties</strong>
-                    </p>
-
+                    <p id="results-count">Showing properties</p>
                     <div class="sort-container">
-
                         <label for="sort">Sort by:</label>
-
                         <select id="sort" name="sort">
-
                             <option value="newest">Newest First</option>
                             <option value="oldest">Oldest First</option>
                             <option value="price-low">Lowest Price</option>
                             <option value="price-high">Highest Price</option>
-
                         </select>
-
                     </div>
-
                 </div>
 
-
-                <!-- PROPERTY GRID -->
-
-                <div class="property-grid">
-
-                    <!-- PROPERTY 1 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/living-room.jpg"
-                                alt="Modern two-bedroom apartment living room"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Modern 2-Bedroom Apartment
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Bole, Addis Ababa
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 15,000</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 2 Beds</span>
-                                <span>♧ 2 Baths</span>
-                                <span>□ 100 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- PROPERTY 2 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/outside.jpg"
-                                alt="Spacious family house exterior"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Spacious Family Home
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Kazanchis, Addis Ababa
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 28,000</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 4 Beds</span>
-                                <span>♧ 3 Baths</span>
-                                <span>□ 200 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- PROPERTY 3 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/one-story.jpg"
-                                alt="Luxury apartment building"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Luxury Apartment
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Holeta, Oromia
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 18,000</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 3 Beds</span>
-                                <span>♧ 2 Baths</span>
-                                <span>□ 120 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- PROPERTY 4 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/itssunnyoutside.jpg"
-                                alt="Cozy studio apartment interior"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Cozy Studio Apartment
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Hawassa, SNNP
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 8,500</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 1 Bed</span>
-                                <span>♧ 1 Bath</span>
-                                <span>□ 45 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- PROPERTY 5 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/hero-house.jpg"
-                                alt="Modern villa exterior"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Modern Villa
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Addis Ababa
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 35,000</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 5 Beds</span>
-                                <span>♧ 4 Baths</span>
-                                <span>□ 300 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- PROPERTY 6 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/one-story.jpg"
-                                alt="Affordable apartment building"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Affordable Apartment
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Adama, Oromia
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 12,000</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 2 Beds</span>
-                                <span>♧ 1 Bath</span>
-                                <span>□ 80 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- PROPERTY 7 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/outside.jpg"
-                                alt="Family house with garden"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Garden House
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Dire Dawa
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 14,000</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 3 Beds</span>
-                                <span>♧ 2 Baths</span>
-                                <span>□ 150 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-
-                    <!-- PROPERTY 8 -->
-
-                    <article class="property-card">
-
-                        <div class="property-image">
-
-                            <img
-                                src="../images/one-story.jpg"
-                                alt="Executive apartment building"
-                            >
-
-                            <span class="rent-badge">For Rent</span>
-
-                            <button type="button" class="favorite-btn" aria-label="Add to favorites">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <div class="property-info">
-
-                            <h3>
-                                <a href="property-details.html">
-                                    Executive Apartment
-                                </a>
-                            </h3>
-
-                            <p class="property-location">
-                                📍 Mekelle, Tigray
-                            </p>
-
-                            <p class="property-price">
-                                <strong>ETB 20,000</strong> / month
-                            </p>
-
-                            <div class="property-features">
-                                <span>▤ 3 Beds</span>
-                                <span>♧ 3 Baths</span>
-                                <span>□ 180 m²</span>
-                            </div>
-
-                        </div>
-
-                    </article>
-
-                </div>
-
-
-                <!-- PAGINATION -->
-
-                <nav class="pagination" aria-label="Property pages">
-
-                    <a href="#" class="active" aria-current="page">1</a>
-                    <a href="#">2</a>
-                    <a href="#">3</a>
-                    <a href="#" aria-label="Next page">›</a>
-
-                </nav>
-
+                <div class="property-grid" id="property-grid"></div>
+                <nav class="pagination" id="pagination" aria-label="Property pages"></nav>
             </div>
-
         </section>
-
     </main>
 
-
-    <!-- FOOTER -->
-
-    <footer class="site-footer" id="contact">
-
+    <footer class="site-footer">
         <div class="footer-brand">
-
-            <a href="../index.html" class="brand">
-                BetLink
-            </a>
-
-            <p>
-                Find your next home directly from property owners.
-                No brokers. Just better connections.
-            </p>
-
+            <a href="../index.html" class="brand">BetLink</a>
+            <p>Find your next home directly from property owners. No brokers. Just better connections.</p>
         </div>
-
-        <p>
-            © 2026 BetLink. All rights reserved.
-        </p>
-
+        <p>© 2026 BetLink. All rights reserved.</p>
     </footer>
 
+    <script src="../js/shared/storage.js"></script>
+    <script src="../js/data/properties.js"></script>
+    <script src="../js/data/users.js"></script>
+    <script src="../js/data/requests.js"></script>
+    <script src="../js/data/messages.js"></script>
+    <script src="../js/shared/boot.js"></script>
+    <script src="../js/shared/auth.js"></script>
+    <script src="../js/shared/properties-store.js"></script>
+    <script src="../js/shared/favorites.js"></script>
+    <script src="../js/shared/requests-store.js"></script>
+    <script src="../js/shared/messages-store.js"></script>
+    <script src="../js/shared/validation.js"></script>
+    <script src="../js/shared/cards.js"></script>
+    <script src="../js/shared/nav.js"></script>
+    <script src="../js/explore.js"></script>
 </body>
 
 </html>

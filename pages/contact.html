@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | BetLink</title>
+    <meta name="description" content="Contact BetLink. This form is a front-end demo and does not send real emails.">
+    <link rel="stylesheet" href="../css/shared/variables.css">
+    <link rel="stylesheet" href="../css/shared/common.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar" aria-label="Primary">
+            <a href="../index.html" class="brand">BetLink</a>
+            <ul class="nav-links">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="explore.html">Explore</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html" class="active">Contact</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="favorites.html" class="favorite-link" aria-label="Favorites">♡</a>
+                <a href="login.html" class="login-btn">Log In</a>
+                <a href="register.html" class="signup-btn">Sign Up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        <section class="page-header">
+            <h1>Contact</h1>
+            <p>Send a message through this demo form. Nothing is emailed or ticketed in this prototype.</p>
+        </section>
+
+        <form class="form-card" id="contact-form" style="max-width:640px" novalidate>
+            <div class="form-message" id="contact-message" hidden></div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input id="name" name="name" type="text" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="subject">Subject</label>
+                    <input id="subject" name="subject" type="text" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" required></textarea>
+                </div>
+            </div>
+            <button class="btn btn-primary" type="submit" style="margin-top:18px">Send Message</button>
+        </form>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-brand">
+            <a href="../index.html" class="brand">BetLink</a>
+            <p>Find your next home directly from property owners.</p>
+        </div>
+        <p>© 2026 BetLink. All rights reserved.</p>
+    </footer>
+
+    <script src="../js/shared/storage.js"></script>
+    <script src="../js/data/properties.js"></script>
+    <script src="../js/data/users.js"></script>
+    <script src="../js/data/requests.js"></script>
+    <script src="../js/data/messages.js"></script>
+    <script src="../js/shared/boot.js"></script>
+    <script src="../js/shared/auth.js"></script>
+    <script src="../js/shared/properties-store.js"></script>
+    <script src="../js/shared/favorites.js"></script>
+    <script src="../js/shared/requests-store.js"></script>
+    <script src="../js/shared/messages-store.js"></script>
+    <script src="../js/shared/validation.js"></script>
+    <script src="../js/shared/cards.js"></script>
+    <script src="../js/shared/nav.js"></script>
+    <script src="../js/contact.js"></script>
+</body>
+</html>

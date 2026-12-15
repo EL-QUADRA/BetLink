@@ -476,7 +476,8 @@
     margin-top: 32px;
 }
 
-.pagination a {
+.pagination a,
+.pagination button {
     display: grid;
     place-items: center;
 
@@ -494,7 +495,9 @@
 }
 
 .pagination a:hover,
-.pagination a.active {
+.pagination a.active,
+.pagination button:hover,
+.pagination button.active {
     color: var(--white-color);
     background: var(--primary-color);
     border-color: var(--primary-color);
@@ -502,8 +505,25 @@
 
 
 /* =================================
-   PHONE RESPONSIVENESS
+   TABLET AND PHONE
 ================================= */
+
+@media (max-width: 1100px) {
+    .explore-container .property-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .explore-container {
+        grid-template-columns: 210px minmax(0, 1fr);
+        padding: 28px 18px 45px 0;
+    }
+
+    .explore-container .property-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
 @media (max-width: 600px) {
 
