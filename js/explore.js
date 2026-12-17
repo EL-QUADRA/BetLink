@@ -1,6 +1,3 @@
-/**
- * Explore page: filter, sort, paginate, and favorite listings.
- */
 (function () {
   "use strict";
 
@@ -18,7 +15,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     var params = new URLSearchParams(window.location.search);
     state.searchText = params.get("location") || params.get("q") || "";
-    state.location = normalizeCity(params.get("city") || "");
+    state.location = String(params.get("city") || "").trim().toLowerCase();
 
     var form = document.querySelector(".filter-form");
     var sortSelect = document.getElementById("sort");
@@ -64,7 +61,9 @@
       });
     }
 
-    render();
+    Promise.resolve(BetLinkFavorites.refreshIds())
+      .catch(function () {})
+      .finally(render);
   });
 
   function readFilters(form) {
@@ -81,10 +80,6 @@
     });
   }
 
-  function normalizeCity(value) {
-    return String(value || "").trim().toLowerCase();
-  }
-
   function matchExactCity(text) {
     var value = String(text || "").trim().toLowerCase();
     var map = {
@@ -99,41 +94,14 @@
     return map[value] || "";
   }
 
-  function getFiltered() {
-    var list = BetLinkProperties.getFeedProperties();
-
-    list = list.filter(function (property) {
-      if (state.location && property.city !== state.location) return false;
-
-      if (state.searchText) {
-        var haystack = (
-          property.title +
-          " " +
-          property.location +
-          " " +
-          property.city
-        ).toLowerCase();
-        if (haystack.indexOf(state.searchText.toLowerCase()) === -1) {
-          return false;
-        }
-      }
-
-      if (state.minPrice !== "" && property.rent < state.minPrice) return false;
-      if (state.maxPrice !== "" && property.rent > state.maxPrice) return false;
-      if (state.types.length && state.types.indexOf(property.type) === -1) return false;
-      return true;
-    });
-
-    list.sort(function (a, b) {
-      if (state.sort === "oldest") {
-        return String(a.createdAt).localeCompare(String(b.createdAt));
-      }
-      if (state.sort === "price-low") return a.rent - b.rent;
-      if (state.sort === "price-high") return b.rent - a.rent;
-      return String(b.createdAt).localeCompare(String(a.createdAt));
-    });
-
-    return list;
+  function hasActiveFilters() {
+    return !!(
+      state.location ||
+      state.minPrice !== "" ||
+      state.maxPrice !== "" ||
+      state.types.length ||
+      state.searchText
+    );
   }
 
   function render() {
@@ -142,60 +110,80 @@
     var pagination = document.getElementById("pagination");
     if (!grid) return;
 
-    var list = getFiltered();
-    var total = list.length;
-    var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    if (state.page > totalPages) state.page = totalPages;
+    grid.innerHTML = BetLinkUI.loading("Loading properties…");
 
-    var start = (state.page - 1) * PAGE_SIZE;
-    var pageItems = list.slice(start, start + PAGE_SIZE);
+    var params = {
+      page: state.page,
+      limit: PAGE_SIZE,
+      sort: state.sort,
+      city: state.location,
+      minRent: state.minPrice,
+      maxRent: state.maxPrice,
+      type: state.types.join(","),
+      q: state.searchText
+    };
 
-    if (!pageItems.length) {
-      grid.innerHTML =
-        '<div class="empty-state" style="grid-column:1/-1">' +
-        "<h2>No properties found</h2>" +
-        "<p>Try adjusting your filters or search another location.</p>" +
-        "</div>";
-    } else {
-      grid.innerHTML = pageItems
-        .map(function (property) {
-          return BetLinkCards.renderPropertyCard(property, { fromPages: true });
-        })
-        .join("");
-      BetLinkCards.bindFavoriteButtons(grid);
-    }
+    BetLinkProperties.listFeed(params)
+      .then(function (data) {
+        var pageItems = data.items || [];
+        var total = data.pagination ? data.pagination.total : pageItems.length;
+        var totalPages = data.pagination ? data.pagination.totalPages : 1;
 
-    if (resultsText) {
-      if (!total) {
-        resultsText.innerHTML = "Showing <strong>0</strong> properties";
-      } else {
-        var end = Math.min(start + PAGE_SIZE, total);
-        resultsText.innerHTML =
-          "Showing <strong>" +
-          (start + 1) +
-          "–" +
-          end +
-          "</strong> of <strong>" +
-          total +
-          " properties</strong>";
-      }
-    }
+        if (!pageItems.length) {
+          grid.innerHTML = BetLinkUI.empty({
+            icon: "search",
+            wide: true,
+            title: hasActiveFilters() ? "No matching properties" : "No properties yet",
+            message: hasActiveFilters()
+              ? "Try adjusting your filters or searching another location."
+              : "When people publish rentals, they will appear here.",
+            actionHref: hasActiveFilters() ? "explore.html" : "add-property.html",
+            actionLabel: hasActiveFilters() ? "Clear filters" : "List a property"
+          });
+        } else {
+          grid.innerHTML = pageItems
+            .map(function (property) {
+              return BetLinkCards.renderPropertyCard(property, { fromPages: true });
+            })
+            .join("");
+          BetLinkCards.bindFavoriteButtons(grid);
+        }
 
-    if (pagination) {
-      pagination.innerHTML = "";
-      for (var i = 1; i <= totalPages; i += 1) {
-        pagination.appendChild(createPageButton(i, String(i), i === state.page));
-      }
-      if (totalPages > 1) {
-        var next = createPageButton(
-          Math.min(totalPages, state.page + 1),
-          "›",
-          false
-        );
-        next.setAttribute("aria-label", "Next page");
-        pagination.appendChild(next);
-      }
-    }
+        if (resultsText) {
+          if (!total) {
+            resultsText.innerHTML = "Showing <strong>0</strong> properties";
+          } else {
+            var start = (state.page - 1) * PAGE_SIZE;
+            var end = Math.min(start + PAGE_SIZE, total);
+            resultsText.innerHTML =
+              "Showing <strong>" +
+              (start + 1) +
+              "–" +
+              end +
+              "</strong> of <strong>" +
+              total +
+              " properties</strong>";
+          }
+        }
+
+        if (pagination) {
+          pagination.innerHTML = "";
+          for (var i = 1; i <= totalPages; i += 1) {
+            pagination.appendChild(createPageButton(i, String(i), i === state.page));
+          }
+          if (totalPages > 1) {
+            var next = createPageButton(Math.min(totalPages, state.page + 1), "›", false);
+            next.setAttribute("aria-label", "Next page");
+            pagination.appendChild(next);
+          }
+        }
+      })
+      .catch(function (error) {
+        grid.innerHTML = BetLinkUI.error({
+          title: "Could not load properties",
+          message: error.message || "Please try again shortly."
+        }).replace('class="empty-state', 'class="empty-state empty-state--wide');
+      });
   }
 
   function createPageButton(pageNumber, label, isActive) {

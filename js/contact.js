@@ -55,12 +55,29 @@
         return;
       }
 
-      form.reset();
-      BetLinkValidation.setFormMessage(
-        messageBox,
-        "Thanks — your message was validated locally. No email or support ticket was sent in this prototype.",
-        "success"
-      );
+      BetLinkValidation.setFormMessage(messageBox, "Sending…", "info");
+      BetLinkApi.post("/api/contact", {
+        name: name,
+        email: email,
+        subject: subject,
+        message: message
+      })
+        .then(function (result) {
+          form.reset();
+          BetLinkValidation.setFormMessage(
+            messageBox,
+            result.message ||
+              "Thanks — your message was received. Our team will review it soon.",
+            "success"
+          );
+        })
+        .catch(function (error) {
+          BetLinkValidation.setFormMessage(
+            messageBox,
+            error.message || "Could not save your message.",
+            "error"
+          );
+        });
     });
   });
 })();

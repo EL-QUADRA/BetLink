@@ -1,0 +1,37 @@
+# Optional Render Blueprint starter.
+# Service root = repository root so frontend files (index.html, css/, js/, pages/, images/)
+# remain available to Express via path.join(__dirname, "../..") from backend/src.
+# Review and fill secrets in the Render dashboard — do not commit real credentials.
+services:
+  - type: web
+    name: betlink
+    runtime: node
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL
+        value: "true"

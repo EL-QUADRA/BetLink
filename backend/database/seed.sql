@@ -1,0 +1,16 @@
+-- BetLink sample data is inserted by the Node seed script so passwords
+-- are hashed with bcrypt (never stored as plaintext).
+--
+-- WARNING: the seed script is DESTRUCTIVE (truncates tables).
+-- It will refuse to run unless you explicitly confirm:
+--
+--   npm run seed -- --confirm-seed
+--
+-- or:
+--
+--   CONFIRM_SEED=YES npm run seed
+--
+-- First import schema.sql (safe). Use schema.reset.sql only for intentional wipes.
+--
+-- Demo password for all seeded users: Password123!
+-- Admin account: admin@betlink.local

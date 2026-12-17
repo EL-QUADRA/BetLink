@@ -1,0 +1,11 @@
+node_modules/
+backend/node_modules/
+.env
+backend/.env
+**/.env
+backend/uploads/
+*.log
+.DS_Store
+Thumbs.db
+*.zip
+!backend/.env.example

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Demo | BetLink</title>
+    <title>Admin | BetLink</title>
     <link rel="stylesheet" href="../css/shared/variables.css">
     <link rel="stylesheet" href="../css/shared/common.css">
     <link rel="stylesheet" href="../css/account.css">
@@ -31,10 +31,10 @@
             <aside class="account-nav" id="account-nav"></aside>
             <section>
                 <div class="page-header">
-                    <h1>Admin Demo</h1>
+                    <h1>Admin</h1>
                     <p>
-                        A lightweight moderation screen for the prototype. There is no real admin authorization —
-                        anyone can open this page and toggle listing visibility in local data.
+                        Protected moderation tools for authorized administrators.
+                        Hide or feature listings, permanently delete listings, and deactivate user accounts.
                     </p>
                 </div>
                 <div id="admin-root"></div>
@@ -51,10 +51,7 @@
     </footer>
 
     <script src="../js/shared/storage.js"></script>
-    <script src="../js/data/properties.js"></script>
-    <script src="../js/data/users.js"></script>
-    <script src="../js/data/requests.js"></script>
-    <script src="../js/data/messages.js"></script>
+    <script src="../js/shared/api.js"></script>
     <script src="../js/shared/boot.js"></script>
     <script src="../js/shared/auth.js"></script>
     <script src="../js/shared/properties-store.js"></script>
@@ -63,6 +60,7 @@
     <script src="../js/shared/messages-store.js"></script>
     <script src="../js/shared/validation.js"></script>
     <script src="../js/shared/cards.js"></script>
+    <script src="../js/shared/ui-states.js"></script>
     <script src="../js/shared/nav.js"></script>
     <script src="../js/account-nav.js"></script>
     <script src="../js/admin.js"></script>

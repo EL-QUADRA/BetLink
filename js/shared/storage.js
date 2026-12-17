@@ -1,5 +1,5 @@
 /**
- * localStorage helpers for BetLink prototype state.
+ * localStorage helpers for BetLink client preferences and UI cache.
  * Never stores passwords or sensitive credentials.
  */
 (function (global) {
@@ -32,8 +32,19 @@
   }
 
   function imagePath(fileName, fromPages) {
+    var value = String(fileName || "");
+    if (!value) {
+      var prefix = fromPages ? "../images/" : "images/";
+      return prefix + "living-room.jpg";
+    }
+    if (/^https?:\/\//i.test(value) || value.indexOf("//") === 0) {
+      return value;
+    }
+    if (value.charAt(0) === "/") {
+      return value;
+    }
     var prefix = fromPages ? "../images/" : "images/";
-    return prefix + fileName;
+    return prefix + value;
   }
 
   function pagePath(fileName, fromPages) {

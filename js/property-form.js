@@ -31,63 +31,97 @@
       return;
     }
 
-    var user = BetLinkAuth.getCurrentUser();
-    var property = null;
-
-    if (isEdit) {
-      var id = BetLink.getQueryParam("id");
-      property = BetLinkProperties.getPropertyById(id);
-      if (!property || property.ownerId !== user.id) {
-        root.innerHTML =
-          '<div class="empty-state"><h2>Listing not found</h2>' +
-          "<p>You can only edit your own demo listings.</p>" +
-          '<a class="btn btn-primary" href="my-properties.html">My Listings</a></div>';
-        return;
-      }
+    if (!isEdit) {
+      mountForm(null, root);
+      return;
     }
 
-    root.innerHTML = buildForm(property);
+    var id = BetLink.getQueryParam("id");
+    root.innerHTML = BetLinkUI.loading("Loading listing…");
+    BetLinkProperties.getPropertyById(id)
+      .then(function (property) {
+        var user = BetLinkAuth.getCurrentUser();
+        if (!property || property.ownerId !== user.id) {
+          root.innerHTML =
+            '<div class="empty-state"><h2>Listing not found</h2>' +
+            "<p>You can only edit your own listings.</p>" +
+            '<a class="btn btn-primary" href="my-properties.html">My Listings</a></div>';
+          return;
+        }
+        mountForm(property, root);
+      })
+      .catch(function () {
+        root.innerHTML =
+          '<div class="empty-state"><h2>Listing not found</h2>' +
+          '<a class="btn btn-primary" href="my-properties.html">My Listings</a></div>';
+      });
+  });
 
+  function mountForm(property, root) {
+    root.innerHTML = buildForm(property || {});
     var form = document.getElementById("property-form");
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       BetLinkValidation.clearFormErrors(form);
-
       var data = collectData(form);
       if (!validate(form, data)) return;
 
-      if (isEdit) {
-        BetLinkProperties.updateProperty(property.id, data);
-        BetLinkValidation.setFormMessage(
-          document.getElementById("property-message"),
-          "Listing updated in local prototype data.",
-          "success"
-        );
-      } else {
-        BetLinkProperties.createProperty(data, user.id);
-        BetLinkValidation.setFormMessage(
-          document.getElementById("property-message"),
-          "Listing created locally. It appears on My Listings and in other users' Explore feeds.",
-          "success"
-        );
-        form.reset();
-      }
+      var action = property && property.id
+        ? BetLinkProperties.updateProperty(property.id, data)
+        : BetLinkProperties.createProperty(data);
 
-      window.setTimeout(function () {
-        window.location.href = "my-properties.html";
-      }, 800);
+      BetLinkValidation.setFormMessage(
+        document.getElementById("property-message"),
+        "Saving…",
+        "info"
+      );
+
+      action
+        .then(function (saved) {
+          var files = form.querySelector("#photo-upload");
+          var fileList = files && files.files ? Array.prototype.slice.call(files.files) : [];
+          if (!fileList.length) return saved;
+
+          var formData = new FormData();
+          fileList.forEach(function (file) {
+            formData.append("photos", file);
+          });
+          return BetLinkApi.upload(
+            "/api/properties/" + encodeURIComponent(saved.id) + "/images",
+            formData
+          ).then(function () {
+            return saved;
+          });
+        })
+        .then(function () {
+          BetLinkValidation.setFormMessage(
+            document.getElementById("property-message"),
+            property && property.id
+              ? "Listing updated successfully."
+              : "Listing published. It now appears on Explore for other users.",
+            "success"
+          );
+          window.setTimeout(function () {
+            window.location.href = "my-properties.html";
+          }, 600);
+        })
+        .catch(function (error) {
+          BetLinkValidation.setFormMessage(
+            document.getElementById("property-message"),
+            error.message || "Could not save listing.",
+            "error"
+          );
+        });
     });
-  });
+  }
 
   function buildForm(property) {
-    property = property || {};
     var selectedAmenities = property.amenities || [];
     var selectedImage = (property.images && property.images[0]) || IMAGE_OPTIONS[0];
 
     return (
       '<form class="form-card" id="property-form" novalidate>' +
       '<div class="form-message" id="property-message" hidden></div>' +
-      '<div class="demo-note">Prototype data only — nothing is saved to a real server.</div>' +
       '<div class="form-grid">' +
       field("title", "Title", "text", property.title || "") +
       fieldSelect("city", "City / region", CITY_OPTIONS, property.city || "addis-ababa") +
@@ -119,12 +153,17 @@
       ) +
       fieldSelect(
         "image",
-        "Primary image",
+        "Gallery preset (optional)",
         IMAGE_OPTIONS.map(function (file) {
           return { value: file, label: file };
         }),
         selectedImage
       ) +
+      '<div class="form-group full-width">' +
+      '<label for="photo-upload">Upload photos</label>' +
+      '<input id="photo-upload" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>' +
+      "<small>JPEG, PNG, or WebP up to 5MB each. Uploads require configured cloud image storage in production.</small>" +
+      "</div>" +
       '<div class="form-group full-width"><label for="description">Description</label>' +
       '<textarea id="description" name="description" required>' +
       BetLinkCards.escapeHtml(property.description || "") +

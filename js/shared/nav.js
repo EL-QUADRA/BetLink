@@ -80,8 +80,9 @@
       logout.className = "logout-btn";
       logout.textContent = "Log Out";
       logout.addEventListener("click", function () {
-        global.BetLinkAuth.logout();
-        window.location.href = home;
+        Promise.resolve(global.BetLinkAuth.logout()).finally(function () {
+          window.location.href = home;
+        });
       });
       actions.appendChild(logout);
     } else {
@@ -139,6 +140,7 @@
   function ensureFooterLinks(footer, page, home) {
     if (footer.querySelector(".footer-links")) return;
 
+    var user = global.BetLinkAuth.getCurrentUser();
     var links = document.createElement("div");
     links.className = "footer-links";
     links.innerHTML =
@@ -147,7 +149,9 @@
       '<a href="' + page("about.html") + '">About</a>' +
       '<a href="' + page("contact.html") + '">Contact</a>' +
       '<a href="' + page("my-properties.html") + '">My Listings</a>' +
-      '<a href="' + page("admin-dashboard.html") + '">Admin Demo</a>';
+      (user && user.isAdmin
+        ? '<a href="' + page("admin-dashboard.html") + '">Admin</a>'
+        : "");
 
     var brand = footer.querySelector(".footer-brand");
     if (brand && brand.nextSibling) {
@@ -161,7 +165,7 @@
     if (global.BetLinkAuth.isLoggedIn()) return true;
     var fromPages = global.BetLinkStorage.isPagesContext();
     var loginUrl = global.BetLinkStorage.pagePath("login.html", fromPages);
-    window.alert(message || "Please log in to continue. Demo accounts only.");
+    window.alert(message || "Please log in to continue.");
     window.location.href = loginUrl;
     return false;
   }
@@ -171,5 +175,10 @@
     requireLogin: requireLogin
   };
 
-  document.addEventListener("DOMContentLoaded", enhanceNavigation);
+  document.addEventListener("DOMContentLoaded", function () {
+    var start = global.BetLinkAuth.ensureSession
+      ? global.BetLinkAuth.ensureSession()
+      : Promise.resolve(null);
+    Promise.resolve(start).finally(enhanceNavigation);
+  });
 })(window);
