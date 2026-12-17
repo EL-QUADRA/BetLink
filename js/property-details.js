@@ -1,23 +1,35 @@
-/**
- * Property details: gallery, favorites, demo contact / request actions.
- */
 (function () {
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
-    var id = BetLink.getQueryParam("id") || "p1";
-    var property = BetLinkProperties.getPropertyById(id);
+    var id = BetLink.getQueryParam("id");
     var root = document.getElementById("details-root");
-
-    if (!property || !root) {
+    if (!id || !root) {
       root.innerHTML =
         '<div class="empty-state"><h2>Property not found</h2>' +
-        "<p>This listing may have been removed or hidden.</p>" +
         '<a class="btn btn-primary" href="explore.html">Back to Explore</a></div>';
       return;
     }
 
-    var owner = BetLinkProperties.getOwner(property.ownerId);
+    root.innerHTML = BetLinkUI.loading("Loading property…");
+
+    Promise.all([
+      BetLinkProperties.getPropertyById(id),
+      BetLinkFavorites.refreshIds().catch(function () { return []; })
+    ])
+      .then(function (results) {
+        renderProperty(results[0], root);
+      })
+      .catch(function () {
+        root.innerHTML =
+          '<div class="empty-state"><h2>Property not found</h2>' +
+          "<p>This listing may have been removed or hidden.</p>" +
+          '<a class="btn btn-primary" href="explore.html">Back to Explore</a></div>';
+      });
+  });
+
+  function renderProperty(property, root) {
+    var owner = BetLinkProperties.getOwner(property);
     var images = property.images && property.images.length
       ? property.images
       : ["living-room.jpg"];
@@ -48,7 +60,7 @@
           '<div class="location-panel" style="margin-top:18px">' +
             "<h2>Location</h2>" +
             "<p><strong>" + BetLinkCards.escapeHtml(property.location) + "</strong></p>" +
-            "<p>This is a designed location panel for the prototype. A live map is not included.</p>" +
+            "<p>Exact map pin is not shown. Contact the owner for directions.</p>" +
           "</div>" +
         "</div>" +
         '<aside>' +
@@ -76,8 +88,8 @@
             "<h2>Owner</h2>" +
             '<p class="owner-name">' + BetLinkCards.escapeHtml((owner && owner.name) || "Property Owner") + "</p>" +
             "<p>Property Owner</p>" +
-            "<p>" + BetLinkCards.escapeHtml((owner && owner.email) || "owner@example.com") + "</p>" +
-            "<p>" + BetLinkCards.escapeHtml((owner && owner.phone) || "+251 900 000 000") + "</p>" +
+            "<p>" + BetLinkCards.escapeHtml((owner && owner.email) || "") + "</p>" +
+            "<p>" + BetLinkCards.escapeHtml((owner && owner.phone) || "") + "</p>" +
           "</div>" +
         "</aside>" +
       "</div>";
@@ -112,27 +124,28 @@
     });
 
     document.getElementById("favorite-detail-btn").addEventListener("click", function () {
-      var active = BetLinkFavorites.toggleFavorite(property.id);
-      this.textContent = active ? "♥ Saved" : "♡ Save Favorite";
-      this.setAttribute("aria-pressed", active ? "true" : "false");
+      var btn = this;
+      if (!BetLinkAuth.isLoggedIn()) {
+        BetLinkNav.requireLogin("Please log in to save favorites.");
+        return;
+      }
+      BetLinkFavorites.toggleFavorite(property.id).then(function (active) {
+        btn.textContent = active ? "♥ Saved" : "♡ Save Favorite";
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
     });
 
     document.getElementById("call-btn").addEventListener("click", function () {
-      var phone = (owner && owner.phone) || "+251 900 000 000";
-      openModal(
-        "Call Owner (demo)",
-        "In a real product this would open a phone call to " +
-          phone +
-          ". This prototype only shows the contact number."
-      );
+      var phone = (owner && owner.phone) || "Not provided";
+      openModal("Call Owner", "Owner phone number: " + phone);
     });
 
     document.getElementById("message-btn").addEventListener("click", function () {
       if (!BetLinkAuth.isLoggedIn()) {
-        BetLinkNav.requireLogin("Please log in to send a demo message.");
+        BetLinkNav.requireLogin("Please log in to send a message.");
         return;
       }
-      openComposer("message");
+      openComposer("message", property, owner);
     });
 
     document.getElementById("request-btn").addEventListener("click", function () {
@@ -148,60 +161,77 @@
         );
         return;
       }
-      openComposer("request");
+      openComposer("request", property, owner);
     });
+  }
 
-    function openComposer(mode) {
-      var title = mode === "request" ? "Request to Rent" : "Send Message";
-      var body =
-        '<p class="demo-note">Prototype only — nothing is emailed or delivered outside this browser.</p>' +
-        '<div class="form-group">' +
-        '<label for="demo-message">Message</label>' +
-        '<textarea id="demo-message" placeholder="Write a short message..."></textarea>' +
-        "</div>" +
-        '<div class="table-actions" style="margin-top:14px">' +
-        '<button type="button" class="btn btn-primary" id="demo-submit">' +
-        (mode === "request" ? "Submit Request" : "Send Message") +
-        "</button>" +
-        '<button type="button" class="btn btn-secondary" id="demo-cancel">Cancel</button>' +
-        "</div>";
-      openModal(title, body, true);
+  function openComposer(mode, property, owner) {
+    var title = mode === "request" ? "Request to Rent" : "Send Message";
+    var body =
+      '<div class="form-group">' +
+      '<label for="composer-message">Message</label>' +
+      '<textarea id="composer-message" placeholder="Write a short message..."></textarea>' +
+      "</div>" +
+      '<div class="table-actions" style="margin-top:14px">' +
+      '<button type="button" class="btn btn-primary" id="composer-submit">' +
+      (mode === "request" ? "Submit Request" : "Send Message") +
+      "</button>" +
+      '<button type="button" class="btn btn-secondary" id="composer-cancel">Cancel</button>' +
+      "</div>";
+    openModal(title, body, true);
 
-      document.getElementById("demo-cancel").addEventListener("click", closeModal);
-      document.getElementById("demo-submit").addEventListener("click", function () {
-        var text = document.getElementById("demo-message").value.trim();
-        if (!text) {
-          BetLinkValidation.showFieldError(
-            document.getElementById("demo-message"),
-            "Please enter a message."
-          );
-          return;
-        }
+    document.getElementById("composer-cancel").addEventListener("click", closeModal);
+    document.getElementById("composer-submit").addEventListener("click", function () {
+      var text = document.getElementById("composer-message").value.trim();
+      if (!text) {
+        BetLinkValidation.showFieldError(
+          document.getElementById("composer-message"),
+          "Please enter a message."
+        );
+        return;
+      }
 
-        var user = BetLinkAuth.getCurrentUser();
-        if (mode === "request") {
-          BetLinkRequests.createRequest({
-            propertyId: property.id,
-            renterId: user.id,
-            ownerId: property.ownerId,
-            message: text
-          });
+      var action =
+        mode === "request"
+          ? BetLinkRequests.createRequest({
+              propertyId: property.id,
+              message: text
+            })
+          : BetLinkMessages.startOrContinue(
+              null,
+              property.ownerId,
+              property.id,
+              text
+            );
+
+      action
+        .then(function (result) {
           closeModal();
+          if (mode === "request") {
+            openModal(
+              "Request submitted",
+              "Your rental request was sent to the property owner."
+            );
+            return;
+          }
+          var conversation = result;
+          var conversationId = conversation && conversation.id;
           openModal(
-            "Request saved locally",
-            "Your rental request was stored in this browser for the prototype. It was not sent to a real inbox."
+            "Message sent",
+            'Your message was delivered.' +
+              (conversationId
+                ? ' <a class="btn btn-primary" href="messages.html?c=' +
+                  encodeURIComponent(conversationId) +
+                  '">Open conversation</a>'
+                : ' <a class="btn btn-primary" href="messages.html">Open Messages</a>'),
+            true
           );
-        } else {
-          BetLinkMessages.startOrContinue(user.id, property.ownerId, property.id, text);
-          closeModal();
-          openModal(
-            "Message saved locally",
-            "Your message was added to the local demo conversation. It was not delivered to another real user."
-          );
-        }
-      });
-    }
-  });
+        })
+        .catch(function (error) {
+          openModal("Something went wrong", error.message || "Request failed.");
+        });
+    });
+  }
 
   function openModal(title, body, htmlBody) {
     var backdrop = document.getElementById("modal-backdrop");
@@ -209,8 +239,12 @@
     var bodyEl = document.getElementById("modal-body");
     titleEl.textContent = title;
     if (htmlBody) bodyEl.innerHTML = body;
-    else bodyEl.innerHTML = "<p>" + BetLinkCards.escapeHtml(body) + "</p>" +
-      '<button type="button" class="btn btn-primary" id="modal-close">Close</button>';
+    else {
+      bodyEl.innerHTML =
+        "<p>" +
+        BetLinkCards.escapeHtml(body) +
+        '</p><button type="button" class="btn btn-primary" id="modal-close">Close</button>';
+    }
     backdrop.hidden = false;
     var closeBtn = document.getElementById("modal-close");
     if (closeBtn) closeBtn.addEventListener("click", closeModal);

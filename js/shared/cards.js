@@ -92,21 +92,36 @@
       button.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
+
+        if (!global.BetLinkAuth.isLoggedIn()) {
+          global.BetLinkNav.requireLogin("Please log in to save favorites.");
+          return;
+        }
+
         var id = button.getAttribute("data-favorite-id");
-        var active = global.BetLinkFavorites.toggleFavorite(id);
-        button.classList.toggle("is-active", active);
-        button.setAttribute("aria-pressed", active ? "true" : "false");
-        button.setAttribute(
-          "aria-label",
-          active ? "Remove from favorites" : "Add to favorites"
-        );
-        button.textContent = active ? "♥" : "♡";
-        if (typeof onToggle === "function") onToggle(id, active);
-        document.dispatchEvent(
-          new CustomEvent("betlink:favorite-changed", {
-            detail: { id: id, active: active }
+        button.disabled = true;
+        global.BetLinkFavorites.toggleFavorite(id)
+          .then(function (active) {
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+            button.setAttribute(
+              "aria-label",
+              active ? "Remove from favorites" : "Add to favorites"
+            );
+            button.textContent = active ? "♥" : "♡";
+            if (typeof onToggle === "function") onToggle(id, active);
+            document.dispatchEvent(
+              new CustomEvent("betlink:favorite-changed", {
+                detail: { id: id, active: active }
+              })
+            );
           })
-        );
+          .catch(function (error) {
+            window.alert(error.message || "Could not update favorite.");
+          })
+          .finally(function () {
+            button.disabled = false;
+          });
       });
     });
   }

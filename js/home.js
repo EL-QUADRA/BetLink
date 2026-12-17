@@ -1,6 +1,3 @@
-/**
- * Homepage interactions: compact search + featured listings.
- */
 (function () {
   "use strict";
 
@@ -25,20 +22,37 @@
         event.preventDefault();
         var value = locationInput ? locationInput.value.trim() : "";
         var url = "pages/explore.html";
-        if (value) {
-          url += "?location=" + encodeURIComponent(value);
-        }
+        if (value) url += "?location=" + encodeURIComponent(value);
         window.location.href = url;
       });
     }
 
-    if (featuredGrid && window.BetLinkProperties && window.BetLinkCards) {
-      var featured = BetLinkProperties.getFeaturedProperties(4);
-      featuredGrid.innerHTML = featured
-        .map(function (property) {
-          return BetLinkCards.renderFeaturedCard(property, { fromPages: false });
-        })
-        .join("");
-    }
+    if (!featuredGrid) return;
+
+    featuredGrid.innerHTML = BetLinkUI.loading("Loading featured rentals…");
+    BetLinkProperties.getFeaturedProperties(4)
+      .then(function (featured) {
+        if (!featured.length) {
+          featuredGrid.innerHTML = BetLinkUI.empty({
+            icon: "home",
+            title: "No featured listings yet",
+            message: "Published rentals will appear here for visitors to discover.",
+            actionHref: "pages/explore.html",
+            actionLabel: "Explore Properties"
+          });
+          return;
+        }
+        featuredGrid.innerHTML = featured
+          .map(function (property) {
+            return BetLinkCards.renderFeaturedCard(property, { fromPages: false });
+          })
+          .join("");
+      })
+      .catch(function (error) {
+        featuredGrid.innerHTML = BetLinkUI.error({
+          title: "Could not load listings",
+          message: error.message || "Please try again."
+        });
+      });
   });
 })();

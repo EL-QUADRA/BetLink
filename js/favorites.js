@@ -8,28 +8,49 @@
     var root = document.getElementById("favorites-root");
     if (!root) return;
 
-    var properties = BetLinkFavorites.getFavoriteProperties();
-    if (!properties.length) {
-      root.innerHTML =
-        '<div class="empty-state">' +
-        "<h2>No favorites yet</h2>" +
-        "<p>Browse Explore and tap the heart on homes you like.</p>" +
-        '<a class="btn btn-primary" href="explore.html">Explore Properties</a>' +
-        "</div>";
+    if (!BetLinkAuth.isLoggedIn()) {
+      root.innerHTML = BetLinkUI.empty({
+        icon: "heart",
+        title: "Log in to view favorites",
+        message: "Save homes you like and find them here later.",
+        actionHref: "login.html",
+        actionLabel: "Log In"
+      });
       return;
     }
 
-    root.innerHTML =
-      '<div class="property-grid favorites-grid">' +
-      properties
-        .map(function (property) {
-          return BetLinkCards.renderPropertyCard(property, { fromPages: true });
-        })
-        .join("") +
-      "</div>";
+    root.innerHTML = BetLinkUI.loading("Loading favorites…");
+    BetLinkFavorites.getFavoriteProperties()
+      .then(function (properties) {
+        if (!properties.length) {
+          root.innerHTML = BetLinkUI.empty({
+            icon: "heart",
+            title: "No favorites yet",
+            message: "Browse Explore and tap the heart on homes you like.",
+            actionHref: "explore.html",
+            actionLabel: "Explore Properties"
+          });
+          return;
+        }
 
-    BetLinkCards.bindFavoriteButtons(root, function () {
-      render();
-    });
+        root.innerHTML =
+          '<div class="property-grid favorites-grid">' +
+          properties
+            .map(function (property) {
+              return BetLinkCards.renderPropertyCard(property, { fromPages: true });
+            })
+            .join("") +
+          "</div>";
+
+        BetLinkCards.bindFavoriteButtons(root, function () {
+          render();
+        });
+      })
+      .catch(function (error) {
+        root.innerHTML = BetLinkUI.error({
+          title: "Could not load favorites",
+          message: error.message || "Please try again."
+        });
+      });
   }
 })();

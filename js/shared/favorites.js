@@ -1,55 +1,63 @@
-/**
- * Favorites stored as property ID arrays in localStorage.
- */
 (function (global) {
   "use strict";
 
-  var Storage = global.BetLinkStorage;
+  var cacheIds = null;
 
-  function favoritesKey(userId) {
-    return Storage.KEYS.favorites + "_" + (userId || "guest");
+  async function refreshIds() {
+    if (!global.BetLinkAuth.isLoggedIn()) {
+      cacheIds = [];
+      return cacheIds;
+    }
+    var result = await global.BetLinkApi.get("/api/favorites");
+    cacheIds = result.data.ids || [];
+    return cacheIds;
   }
 
-  function getFavoriteIds(userId) {
-    var current = global.BetLinkAuth ? global.BetLinkAuth.getCurrentUser() : null;
-    var id = userId || (current && current.id) || "guest";
-    return Storage.readJson(favoritesKey(id), []);
-  }
-
-  function setFavoriteIds(ids, userId) {
-    var current = global.BetLinkAuth ? global.BetLinkAuth.getCurrentUser() : null;
-    var id = userId || (current && current.id) || "guest";
-    Storage.writeJson(favoritesKey(id), ids);
+  function getFavoriteIds() {
+    return cacheIds || [];
   }
 
   function isFavorite(propertyId) {
-    return getFavoriteIds().indexOf(propertyId) !== -1;
+    return getFavoriteIds().indexOf(Number(propertyId)) !== -1 ||
+      getFavoriteIds().indexOf(propertyId) !== -1;
   }
 
-  function toggleFavorite(propertyId) {
-    var ids = getFavoriteIds();
-    var index = ids.indexOf(propertyId);
-    if (index === -1) {
-      ids.push(propertyId);
-    } else {
-      ids.splice(index, 1);
+  async function toggleFavorite(propertyId) {
+    if (!global.BetLinkAuth.isLoggedIn()) {
+      throw new Error("Please log in to save favorites.");
     }
-    setFavoriteIds(ids);
-    return isFavorite(propertyId);
+
+    var id = Number(propertyId);
+    var active = isFavorite(id);
+    if (active) {
+      await global.BetLinkApi.del("/api/favorites/" + id);
+    } else {
+      await global.BetLinkApi.post("/api/favorites/" + id, {});
+    }
+    await refreshIds();
+    return isFavorite(id);
   }
 
-  function getFavoriteProperties() {
-    return getFavoriteIds()
-      .map(function (id) {
-        return global.BetLinkProperties.getPropertyById(id);
-      })
-      .filter(Boolean);
+  async function getFavoriteProperties() {
+    if (!global.BetLinkAuth.isLoggedIn()) return [];
+    var result = await global.BetLinkApi.get("/api/favorites");
+    cacheIds = result.data.ids || [];
+    return result.data.items || [];
   }
 
   global.BetLinkFavorites = {
+    refreshIds: refreshIds,
     getFavoriteIds: getFavoriteIds,
     isFavorite: isFavorite,
     toggleFavorite: toggleFavorite,
     getFavoriteProperties: getFavoriteProperties
   };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (global.BetLinkAuth && global.BetLinkAuth.isLoggedIn()) {
+      refreshIds().catch(function () {
+        cacheIds = [];
+      });
+    }
+  });
 })(window);

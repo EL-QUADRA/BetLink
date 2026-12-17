@@ -52,18 +52,19 @@
         return;
       }
 
-      var result = BetLinkAuth.demoLogin(email, password);
-      BetLinkValidation.setFormMessage(
-        messageBox,
-        result.message,
-        result.ok ? "success" : "error"
-      );
-
-      if (result.ok) {
-        window.setTimeout(function () {
-          window.location.href = "../index.html";
-        }, 700);
-      }
+      BetLinkValidation.setFormMessage(messageBox, "Signing in…", "info");
+      BetLinkAuth.login(email, password).then(function (result) {
+        BetLinkValidation.setFormMessage(
+          messageBox,
+          result.message,
+          result.ok ? "success" : "error"
+        );
+        if (result.ok) {
+          window.setTimeout(function () {
+            window.location.href = "../index.html";
+          }, 500);
+        }
+      });
     });
   }
 
@@ -119,18 +120,24 @@
         return;
       }
 
-      var result = BetLinkAuth.demoRegister({ name: name, email: email, phone: phone });
-      BetLinkValidation.setFormMessage(
-        messageBox,
-        result.message,
-        result.ok ? "success" : "error"
-      );
-
-      if (result.ok) {
-        window.setTimeout(function () {
-          window.location.href = "../index.html";
-        }, 900);
-      }
+      BetLinkValidation.setFormMessage(messageBox, "Creating account…", "info");
+      BetLinkAuth.register({
+        name: name,
+        email: email,
+        phone: phone,
+        password: password
+      }).then(function (result) {
+        BetLinkValidation.setFormMessage(
+          messageBox,
+          result.message,
+          result.ok ? "success" : "error"
+        );
+        if (result.ok) {
+          window.setTimeout(function () {
+            window.location.href = "../index.html";
+          }, 700);
+        }
+      });
     });
   }
 
@@ -158,7 +165,7 @@
 
       BetLinkValidation.setFormMessage(
         messageBox,
-        "Demo confirmation only: no reset email was sent, and no password was changed.",
+        "Password reset by email is not available yet. Contact a BetLink administrator for help recovering your account.",
         "info"
       );
       form.reset();
